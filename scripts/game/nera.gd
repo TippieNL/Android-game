@@ -37,6 +37,7 @@ var _flash := 0.0
 var _spin := 0.0
 var _hop := 0.0
 var _lean := 0.0
+var airborne := false  # set by the controller while on a ladder: hides the ground shadow
 
 
 func _ready() -> void:
@@ -312,7 +313,7 @@ func _process(delta: float) -> void:
 	foot_l.position = Vector3(-0.085, 0.025 + maxf(0.0, -sin(phase)) * 0.03 * _walk_blend + cl, 0.04 + fs)
 	foot_r.position = Vector3(0.085, 0.025 + maxf(0.0, sin(phase)) * 0.03 * _walk_blend - cl, 0.04 - fs)
 	blob.scale = Vector3.ONE * (1.0 - hop * 1.6)
-	blob.visible = state != State.FALL and state != State.CLIMB
+	blob.visible = state != State.FALL and state != State.CLIMB and not airborne
 
 	_flash = move_toward(_flash, 0.0, delta * 2.0)
 	for m in _mats:

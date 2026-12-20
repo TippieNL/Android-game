@@ -21,6 +21,7 @@ class NavNode:
 	var up: Vector3i
 	var kind: int = Kind.FLAT
 	var dir: Vector3i = Vector3i.ZERO
+	var local_dir: Vector3i = Vector3i.ZERO  # stairs: rising direction in the group's frame
 	var feet2: Vector3i
 	var ports: Dictionary = {}  # Vector3i leaving direction -> Vector3i doubled point
 
@@ -85,6 +86,7 @@ func _build_nodes() -> void:
 			n.up = o.gdef.dir_at(b.up, o.stop)
 			n.kind = Kind.STAIR
 			n.dir = o.gdef.dir_at(b.dir, o.stop)
+			n.local_dir = b.dir
 			n.feet2 = cell * 2
 			n.ports[-n.dir] = cell * 2 - n.dir - n.up
 			n.ports[n.dir] = cell * 2 + n.dir + n.up

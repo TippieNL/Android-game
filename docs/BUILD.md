@@ -90,6 +90,7 @@ godot --headless --editor --quit                # re-import assets / refresh the
 ```bash
 godot --headless -s tests/run_tests.gd                      # solver: all levels solvable, items reachable, no dead ends
 godot --headless res://tests/autoplay.tscn [-- w2_l3 ...]   # play levels through the real controller
+godot --headless res://tests/motion_test.tscn [-- w1_l2]    # NERA motion on stairs/ladders/walls + tap-while-walking
 xvfb-run -a godot --rendering-driver opengl3 -s tests/flow_test.gd -- /tmp/shots   # UI flow + screenshots
 xvfb-run -a godot --rendering-driver opengl3 -s tests/perf_probe.gd                # draw calls / triangles per level
 tools/render.sh data/levels/w3_l2.json out.png [view] [quality] [group=stop ...]   # render a level state

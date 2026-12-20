@@ -11,6 +11,9 @@ signal interaction_started
 
 const WALK_SPEED := 2.5
 const CLIMB_SPEED := 1.5
+const STAIR_STEPS := 4        # must match BlockMesher._stair
+const STAIR_RISE := 0.16      # fraction of a tread over which a foot lifts onto the next step
+const LADDER_GAP := 0.26      # climbing column: distance from the lower tile's centre to the wall
 const TAP_SLOP := 14.0
 const TAP_TIME := 0.55
 
@@ -33,6 +36,7 @@ var _edge_pts: Array = []         # [[pos, up, teleport_before]]
 var _edge_seg := 0
 var _edge_t := 0.0
 var _edge_kind := 0
+var _climb_face := Vector3.ZERO   # ladders: NERA faces the wall the ladder hangs on
 var _walking := false
 var _pending_bell: Dictionary = {}
 var _input_locked := 0
@@ -92,7 +96,7 @@ func setup(level_path: String, snapshot: Dictionary = {}, q := 2) -> void:
 	safe_id = node_id
 	var n: NavGraph.NavNode = nav.nodes.get(node_id)
 	if n:
-		nera.set_pose(view.node_feet(n), view.node_up(n), true)
+		nera.set_pose(view.node_feet(n) + _stair_offset(view.node_feet(n)), view.node_up(n), true)
 		nera.face(Vector3(model.data.get("start_facing", [1, 0, 0])[0], 0, model.data.get("start_facing", [1, 0, 0])[2]) if model.data.has("start_facing") else Vector3(1, 0, 0), true)
 	_build_tap_marker()
 	for it in model.items:
@@ -314,7 +318,9 @@ func _walk_to(target: String, bell: Dictionary = {}) -> void:
 	_show_marker(view.node_feet(tn), true)
 	_pending_bell = bell
 	if _walking:
-		path.remove_at(0)
+		# The edge in progress still ends at `start` (path[0]); keep it so the path stays
+		# continuous. Dropping it made NERA snap a tile ahead, or error out when the
+		# tapped tile was the one she was already heading to.
 		_path = path
 		return
 	path.remove_at(0)
@@ -368,11 +374,22 @@ func _start_next_edge() -> void:
 				_edge_pts.append([pb, ub, true])
 			_edge_pts.append([fb, ub, false])
 		NavGraph.EdgeKind.CLIMB:
-			var dv := fb - fa
-			var w := Vector3(dv.x, 0, dv.z).normalized()
-			var low := fa + w * 0.22
-			var high := Vector3(low.x, fb.y + 0.05, low.z)
-			_edge_pts = [[fa, ua, false], [low, ua, false], [high, ua, false], [fb, ub, false]]
+			# The ladder hangs on the wall of the higher tile, facing the lower one. Climb in a
+			# vertical column in front of the rungs, both ways: going down, first step out over
+			# the edge, then descend (never through the block).
+			var going_up := fb.dot(ua) >= fa.dot(ua)
+			var lo := fa if going_up else fb
+			var hi := fb if going_up else fa
+			var rise := (hi - lo).dot(ua)
+			var w := (hi - lo) - ua * rise
+			w = w.normalized() if w.length_squared() > 1e-6 else -rig.view_dir()
+			var col_lo := lo + w * LADDER_GAP
+			var col_hi := col_lo + ua * (rise + 0.04)
+			_climb_face = w
+			if going_up:
+				_edge_pts = [[fa, ua, false], [col_lo, ua, false], [col_hi, ua, false], [fb, ub, false]]
+			else:
+				_edge_pts = [[fa, ua, false], [col_hi, ua, false], [col_lo, ua, false], [fb, ub, false]]
 		NavGraph.EdgeKind.GRAVITY:
 			var corner := fa + ub * (fb - fa).dot(ub)
 			_edge_pts = [[fa, ua, false], [corner, ua, false], [corner, ub, false], [fb, ub, false]]
@@ -415,7 +432,7 @@ func _process_walk(delta: float) -> void:
 		if step >= left:
 			remaining -= left / speed
 			_edge_t = 0.0
-			nera.set_pose(to, up)
+			nera.set_pose(to + _stair_offset(to), up)
 			nera.advance(left)
 			_footstep(left)
 			_edge_seg += 1
@@ -425,14 +442,41 @@ func _process_walk(delta: float) -> void:
 			_edge_t += step / seg_len
 			remaining = 0.0
 			var pos := from.lerp(to, _edge_t)
-			nera.set_pose(pos, up)
+			nera.set_pose(pos + _stair_offset(pos), up)
 			nera.advance(step)
 			_footstep(step)
-			var dir := to - from
-			if climbing:
-				var wall: Vector3 = _edge_pts[2][0] - _edge_pts[0][0]
-				dir = Vector3(wall.x, 0, wall.z)
-			nera.face(dir)
+			nera.face(_climb_face if climbing else to - from)
+
+
+## Stairs are drawn as STAIR_STEPS steps, but the path runs along their diagonal. Lift the
+## feet onto the step surface so they never sink into a step: each riser is climbed over
+## the last STAIR_RISE of the tread below it (position based, so it works both ways and
+## while standing still). Returns the offset to add to the path position.
+func _stair_offset(p: Vector3) -> Vector3:
+	var ids: Array[String] = [node_id]
+	if _walking and not _path.is_empty():
+		ids.append(_path[0])
+	var best := Vector3.ZERO
+	for id in ids:
+		var n: NavGraph.NavNode = nav.nodes.get(id)
+		if n == null or n.kind != NavGraph.Kind.STAIR:
+			continue
+		var xf := view.group_transform(n.group)
+		var d := (xf.basis * Vector3(n.local_dir)).normalized()
+		var u := (xf.basis * Vector3(n.local_up)).normalized()
+		var rel := p - xf * n.local_feet()
+		var s := rel.dot(d) + 0.5          # 0 = bottom edge, 1 = top edge
+		var h := rel.dot(u)                # height above the stair's centre
+		if absf(rel.dot(d.cross(u))) > 0.55 or s < -0.4 or s > 1.4 or absf(h) > 0.75:
+			continue
+		var surf := -0.5
+		for j in STAIR_STEPS:
+			var sj := float(j) / STAIR_STEPS
+			surf += smoothstep(sj - STAIR_RISE, sj, s) / STAIR_STEPS
+		var lift := clampf(surf - h, 0.0, 0.3)
+		if lift > best.length():
+			best = u * lift
+	return best
 
 
 func _footstep(dist: float) -> void:
@@ -446,6 +490,12 @@ func _finish_edge() -> void:
 	var to_id: String = _path.pop_front()
 	node_id = to_id
 	var n: NavGraph.NavNode = nav.nodes.get(to_id)
+	if n == null:
+		# The tile vanished while she was walking onto it.
+		_walking = false
+		_path.clear()
+		_fall()
+		return
 	_stats["steps"] += 1
 	if n and n.up != Vector3i.UP:
 		_stats["wall_steps"] += 1
@@ -581,10 +631,12 @@ func _state_changed() -> void:
 	_update_plate_visuals()
 	if _walking and not _path.is_empty():
 		# Drop the rest of the route if it no longer exists.
+		# The edge in progress always runs to its end (_path[0]); _finish_edge drops NERA if
+		# that tile no longer exists. Emptying the path mid-edge used to crash the walk.
 		var prev := node_id
 		for nid in _path:
 			if nav.edge_between(prev, nid) == null:
-				_path = [_path[0]] if nav.edge_between(node_id, _path[0]) != null else []
+				_path = [_path[0]] as Array[String]
 				break
 			prev = nid
 	if not nav.nodes.has(node_id) and not _walking and _busy.is_empty():
@@ -780,7 +832,10 @@ func _process(delta: float) -> void:
 			var old_nav := model.nav(ws)
 			n = old_nav.nodes.get(node_id)
 		if n:
-			nera.set_pose(view.node_feet(n), view.node_up(n))
+			var f := view.node_feet(n)
+			nera.set_pose(f + _stair_offset(f), view.node_up(n))
+	# No ground shadow anywhere along a ladder (she hangs in the air beside the wall).
+	nera.airborne = _walking and _edge_kind == NavGraph.EdgeKind.CLIMB
 	_process_echoes(delta)
 	_ambient_feedback(delta)
 
@@ -912,7 +967,7 @@ func _fall() -> void:
 	node_id = safe_id
 	var n: NavGraph.NavNode = nav.nodes.get(node_id)
 	if n:
-		nera.set_pose(view.node_feet(n), view.node_up(n), true)
+		nera.set_pose(view.node_feet(n) + _stair_offset(view.node_feet(n)), view.node_up(n), true)
 	Audio.play("appear", 0.0, -4.0)
 	await nera.appear().finished
 	_falling = false
