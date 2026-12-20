@@ -36,10 +36,23 @@ discoveries (`data/strings.json`).
 The camera is orthographic and isometric. For a view direction `D ∈ {(1,1,1), (1,1,-1), (-1,1,-1), (-1,1,1)}`,
 a world cell `Q` projects to the screen cell `(Q.x − Q.y·D.x, Q.z − Q.y·D.z)`.
 Two walkable top faces whose screen cells are 4-neighbours connect if their open edges
-face each other, nothing nearer to the camera covers the seam, and each is the front-most
-tile at its screen cell. Raising an island by `h` shifts its footprint by `−h·(D.x, D.z)`,
-which is how a level designer places a ledge so that it only "touches" another one from one
-angle. `tools/screenmap.py` prints this map for any level state.
+face each other, each is the front-most tile at its screen cell, and **both surfaces are
+actually visible where they meet**. `NavGraph._seam_visible` casts rays from just inside each
+tile's edge towards the camera through the occupancy grid; if anything is in the way the joint
+is rejected. In practice this means:
+
+- The higher (nearer) tile must leave through one of its *back* edges, the edges facing away
+  from the camera (`d·D < 0`: `−x`/`−z` in the default view). If it left through a front edge,
+  its own side face would be drawn across the joint and the "connection" would cross a visible
+  wall. That was the W1-3 bug.
+- Nothing else (pillars, hanging trim, stair undersides) may stand in front of the joint.
+
+Raising an island by `h` shifts its footprint by `−h·(D.x, D.z)`, which is how a level designer
+places a ledge so that it only "touches" another one from one angle. For a seam from higher
+tile `H` down to lower tile `L` by `m` levels: `L = H + d − m·D`, with `d` a back edge of `H`.
+`tools/screenmap.py` prints the screen map for any level state, and
+`godot --headless -s tests/seam_audit.gd [-- level_id]` lists every seam NERA can use in any
+reachable state, plus the joints that were rejected as not visible.
 
 ## Architecture
 

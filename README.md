@@ -48,7 +48,7 @@ Release signing, an AAB for Google Play, and the toolchain setup are in
 ## Tests
 
 ```bash
-godot --headless -s tests/run_tests.gd               # every level is solvable; items reachable; no dead ends
+godot --headless -s tests/run_tests.gd               # seam visibility rule; every level solvable; items reachable; no dead ends
 godot --headless res://tests/autoplay.tscn           # plays all 12 levels through the real controller
 godot --headless res://tests/motion_test.tscn        # stairs/ladders/walls: no pops, no clipping, safe re-routing
 xvfb-run -a godot --rendering-driver opengl3 -s tests/flow_test.gd   # menu → level → save → continue → finale

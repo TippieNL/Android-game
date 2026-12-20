@@ -10,6 +10,7 @@ extends RefCounted
 
 var model: LevelModel
 var max_states := 40000
+var collect_states := false  # audit tools: return every explored [WorldState, node]
 var _comp_cache := {}
 
 
@@ -47,6 +48,10 @@ func solve() -> Dictionary:
 		var node: String = entry[1]
 		var ops: int = entry[2]
 		var key: String = entry[3]
+		if collect_states:
+			if not result.has("states"):
+				result["states"] = []
+			result["states"].append([ws, node])
 		var nav := model.nav(ws)
 		var r := nav.reach(node)
 		for it in model.items:

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Headless test-suite:  godot --headless -s tests/run_tests.gd [-- level_id ...]
-## 1. projection / rotation math
+## 1. projection / rotation math, perspective-seam visibility rule
 ## 2. every level: parses cleanly, start exists, solver proves it solvable, respects the
 ##    designed minimum number of mechanism uses, every collectible is reachable, and no
 ##    reachable state is a soft-lock.
@@ -11,6 +11,7 @@ var warnings := 0
 
 func _init() -> void:
 	_test_math()
+	_test_seams()
 	var only := OS.get_cmdline_user_args()
 	var idx = JSON.parse_string(FileAccess.get_file_as_string("res://data/levels/index.json"))
 	for w in idx["worlds"]:
@@ -46,6 +47,36 @@ func _test_math() -> void:
 		var p := Vector3i(3, 1, -2)
 		if Iso.key(p, view) != Iso.key(p + view * 2, view):
 			_fail("key invariance view %d" % vi)
+
+
+## A seam (walk between tiles that only meet on screen) must exist only where both surfaces
+## are visible at the joint: the higher tile must leave through an edge facing away from
+## the camera, and nothing may stand in front of the joint.
+func _test_seams() -> void:
+	print("seams")
+	# low (0,0,0) and high (2,1,1): high tile leaves through its -x (back) edge -> seam
+	if _seam_count([{"at": [0, 0, 0]}, {"at": [2, 1, 1]}]) != 2:
+		_fail("back-edge seam missing")
+	# high (0,1,0) leaves through its +x (front) edge onto low (0,0,-1): its side face
+	# covers the joint on screen, so the illusion is broken -> no seam
+	if _seam_count([{"at": [0, 1, 0]}, {"at": [0, 0, -1]}]) != 0:
+		_fail("front-edge seam accepted (visible wall between the tiles)")
+	# valid geometry, but a block floats between the joint and the camera -> no seam
+	if _seam_count([{"at": [0, 0, 0]}, {"at": [2, 1, 1]}, {"at": [1, 1, 0], "walk": false}]) != 0:
+		_fail("occluded seam accepted")
+
+
+func _seam_count(blocks: Array) -> int:
+	var m := LevelModel.new()
+	m.parse({"id": "seam_test", "groups": [{"id": "static", "blocks": blocks}],
+		"start": {"at": [0, 1, 0]}, "goal": {"at": [0, 1, 0]}})
+	var nav := m.nav(m.initial_state())
+	var n := 0
+	for a in nav.edges:
+		for e in nav.edges[a]:
+			if e.kind == NavGraph.EdgeKind.WALK and e.teleports():
+				n += 1
+	return n
 
 
 func _test_level(id: String) -> void:

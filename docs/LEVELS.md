@@ -6,14 +6,14 @@
 |---|---|---|---|---|---|
 | 1-1 | First Light | tap to move, a bridge rises when NERA arrives (living trigger) | 0 | 1 | 1 |
 | 1-2 | The Turning Stone | drag a rotating arm; a ladder up to a hidden ledge | 2 | 1 | 1 |
-| 1-3 | Borrowed Height | rotation that creates a perspective seam between two heights | 2 | 1 | 1 |
+| 1-3 | Borrowed Height | a high arm that, turned, lines up with the low walkway, then with the low gate island | 2 | 1 | 1 |
 | 2-1 | Drift | vertical lift + horizontal ferry; a floating fragment reached through a seam | 3 | 1 | 1 |
 | 2-2 | Sideways Spire | wheel rotator; gravity links let NERA walk up a wall and over the top | 2 | 1 | 1 |
 | 2-3 | The Falling Bridge | gravity bells flip a drawbridge; skiff slider; wall walking | 4 | 1 | 1 |
 | 3-1 | Remembrance | memory stairs (1 fragment) and memory bridge (2); an alcove that blooms | 2 | 2 | 1 |
 | 3-2 | Afterimage | echo stones keep a ghost of a moved bridge/ferry walkable | 4 | 2 | 1 |
 | 3-3 | Overgrowth | growing vines, a root plate that toggles paths, memory stair, echo bridge | 3 | 2 | 1 |
-| 4-1 | Parallax | turn the whole world: every island pair connects in exactly one view | 4 | 2 | 1 |
+| 4-1 | Parallax | turn the whole world: each island pair connects in exactly one view (start → middle → tower → gate) | 4 | 2 | 1 |
 | 4-2 | The Climb | multi-stage: wall-climb wheel, echo span, memory stair to the plateau | 4 | 2 | 1 |
 | 4-3 | The Last Horizon | finale: vine, dawn alcove, locked lift woken by a plate, gravity wall, echo span, memory-3 crown | 5 | 3 | 1 |
 
@@ -94,10 +94,13 @@ with `at` (base position), `size`, `rot`, `mat`, `far` (background layer, never 
 
 1. Create `data/levels/wX_lY.json` and add the id to `data/levels/index.json`.
 2. Add `name_`, `insc_` and `hint_` strings in `tools/strings_src.py`, then run it.
-3. Check seams with `python3 tools/screenmap.py data/levels/wX_lY.json [group=stop ...] [view=N]`.
+3. Check seams with `python3 tools/screenmap.py data/levels/wX_lY.json [group=stop ...] [view=N]`
+   and `godot --headless -s tests/seam_audit.gd -- wX_lY` (lists usable and rejected seams).
 4. Run `godot --headless -s tests/run_tests.gd`: it must be solvable with every item reachable and
    no dead ends, and `expect.min_ops` must match.
 5. Render key states with `tools/render.sh` and check that islands which should look separate
    have at least a 2-cell gap on screen, and that nearer or higher islands sit on the +u/+v side of
-   the ones they seam with, so their side faces don't overlap.
+   the ones they seam with (in the default view), so their side faces don't overlap. The nav graph
+   enforces this: a joint that crosses a visible side face is not walkable, so a misplaced island
+   shows up as an unsolvable level or an unreachable item in step 4.
 6. Play it with `godot --headless res://tests/autoplay.tscn -- wX_lY`.

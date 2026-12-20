@@ -89,6 +89,7 @@ godot --headless --editor --quit                # re-import assets / refresh the
 
 ```bash
 godot --headless -s tests/run_tests.gd                      # solver: all levels solvable, items reachable, no dead ends
+godot --headless -s tests/seam_audit.gd [-- w1_l3 ...]      # every usable perspective seam per level + rejected (hidden) joints
 godot --headless res://tests/autoplay.tscn [-- w2_l3 ...]   # play levels through the real controller
 godot --headless res://tests/motion_test.tscn [-- w1_l2]    # NERA motion on stairs/ladders/walls + tap-while-walking
 xvfb-run -a godot --rendering-driver opengl3 -s tests/flow_test.gd -- /tmp/shots   # UI flow + screenshots
