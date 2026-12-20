@@ -186,6 +186,11 @@ func _unhandled_input(e: InputEvent) -> void:
 		_idle = 0.0
 	if e.is_action_pressed("ui_cancel"):
 		on_back()
+	elif e is InputEventKey and e.pressed and not e.echo and _overlay == null:
+		# Desktop testing: Q / E turn the world where the level allows it.
+		if e.keycode == KEY_Q or e.keycode == KEY_E:
+			if bool(ctrl.model.data.get("camera", {}).get("rotatable", false)):
+				ctrl.rotate_camera(-1 if e.keycode == KEY_Q else 1)
 
 
 # ============================================================================ events
