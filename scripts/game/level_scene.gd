@@ -53,6 +53,11 @@ static func frame_points(m: LevelModel, ws: WorldState) -> Array[Vector3]:
 	var gg: LevelModel.GroupDef = m.group_by_id.get(gl["group"])
 	if gg:
 		pts.append(Vector3(gg.cell_at(gl["at"], m.group_stop(ws, gg.id))) + Vector3(0, 2.2, 0))
+	for d in m.data.get("decor", []):
+		if not d.get("far", false) and d.has("at"):
+			var dp := Iso.vec3(d["at"])
+			if dp.y >= cutoff:
+				pts.append(dp + Vector3(0, 0.9, 0))
 	for d in m.data.get("frame_extra", []):
 		pts.append(Iso.vec3(d))
 	return pts

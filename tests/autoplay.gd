@@ -74,6 +74,10 @@ func _explore(c: LevelController) -> void:
 
 
 func _play(id: String) -> void:
+	if not FileAccess.file_exists("res://data/levels/%s.json" % id):
+		print("%s  MISSING" % id)
+		failures += 1
+		return
 	var m := LevelModel.load_file("res://data/levels/%s.json" % id)
 	var plan: Array = LevelSolver.new(m).solve()["plan"]
 	var c := LevelController.new()

@@ -29,7 +29,7 @@ var _punch := 0.0
 var _t := 0.0
 var _intro := 0.0
 var _bounds_pts: Array[Vector3] = []
-var fit_margin := 1.12
+var fit_margin := 1.22
 
 
 func _ready() -> void:
