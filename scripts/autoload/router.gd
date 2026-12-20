@@ -20,10 +20,21 @@ func _ready() -> void:
 	add_child(_layer)
 	_fade = ColorRect.new()
 	_fade.color = Color("0a0e1e")
-	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fade.modulate.a = 0.0
 	_layer.add_child(_fade)
+	get_window().size_changed.connect(_fit_orientation)
+	_fit_orientation()
+
+
+## Keep the UI at a constant physical size in both orientations: the logical
+## canvas is 1280x720 in landscape and 720x1280 in portrait (aspect "expand").
+func _fit_orientation() -> void:
+	var w := get_window()
+	var want := Vector2i(1280, 720) if w.size.x >= w.size.y else Vector2i(720, 1280)
+	if w.content_scale_size != want:
+		w.content_scale_size = want
 
 
 func goto(scene: String, p: Dictionary = {}, fade := 0.45) -> void:

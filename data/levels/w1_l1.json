@@ -48,6 +48,7 @@
     {"type": "spire", "at": [-3, -1, -6], "size": [1.2, 6, 1.2], "far": true, "tone": 0.25}
   ],
   "hints": ["hint_w1_l1_a", "hint_w1_l1_b"],
+  "tutorial": "tut_move",
   "hint_targets": [[5, 1, 0], [9, 3, -6]],
   "expect": {"min_ops": 0}
 }
