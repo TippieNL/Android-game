@@ -1,0 +1,60 @@
+{
+  "id": "w3_l2",
+  "world": 3,
+  "index": 2,
+  "palette": "gardens",
+  "camera": {"view": 0},
+  "start": {"at": [1, 1, 1]},
+  "goal": {"at": [0, 1, -6], "facing": "-x"},
+  "groups": [
+    {"id": "static", "blocks": [
+      {"box": [0, 0, 0, 2, 0, 2]},
+      {"box": [0, -2, 0, 2, -1, 2], "walk": false, "mat": "deep"},
+      {"box": [0, -1, 2, 2, -1, 2], "walk": false, "mat": "leaf"},
+      {"box": [4, 0, -5, 6, 0, -2]},
+      {"box": [4, -2, -5, 6, -1, -2], "walk": false, "mat": "deep"},
+      {"box": [6, -1, -5, 6, -1, -2], "walk": false, "mat": "leaf"},
+      {"box": [4, 0, 4, 6, 0, 5]},
+      {"box": [4, -1, 4, 6, -1, 5], "walk": false, "mat": "deep"},
+      {"box": [-1, 0, -7, 1, 0, -5]},
+      {"box": [-1, -2, -7, 1, -1, -5], "walk": false, "mat": "deep"},
+      {"box": [-1, -1, -5, 1, -1, -5], "walk": false, "mat": "leaf"}
+    ]},
+    {"id": "bridge", "type": "rotator", "axis": "+y", "pivot": [5, 0, 1], "stops": [0, 1], "initial": 0, "control": "none",
+     "blocks": [
+       {"box": [3, 0, 1, 7, 0, 1]},
+       {"at": [5, -1, 1], "walk": false, "mat": "trim"}
+     ]},
+    {"id": "ferry", "type": "slider", "axis": "-x", "stops": [0, 1], "initial": 0, "control": "none",
+     "blocks": [
+       {"at": [3, 0, -5], "mat": "leaf"}
+     ]}
+  ],
+  "bells": [
+    {"id": "lever", "at": [2, 1, 2], "from": [1, 1, 2], "style": "bell", "actions": [{"do": "toggle", "group": "bridge"}]},
+    {"id": "echo1", "at": [0, 1, 0], "from": [1, 1, 0], "style": "echo", "duration": 16, "actions": [{"do": "echo", "group": "bridge"}]},
+    {"id": "echo2", "at": [6, 1, -2], "from": [6, 1, -3], "style": "echo", "duration": 16, "actions": [{"do": "echo", "group": "ferry"}]}
+  ],
+  "plates": [
+    {"id": "p1", "at": [4, 1, -2], "actions": [{"do": "toggle", "group": "ferry"}]}
+  ],
+  "items": [
+    {"id": "f1", "type": "fragment", "group": "bridge", "at": [7, 1, 1]},
+    {"id": "f2", "type": "fragment", "at": [-1, 1, -7]},
+    {"id": "g1", "type": "glyph", "at": [6, 1, 5]}
+  ],
+  "decor": [
+    {"type": "tree", "at": [0, 0.5, 2], "radius": 0.5, "height": 1.4},
+    {"type": "tree", "at": [4, 0.5, 5], "radius": 0.45, "height": 1.1},
+    {"type": "tree", "at": [1, 0.5, -7], "radius": 0.5, "height": 1.3},
+    {"type": "arch", "at": [-1, 0.5, -6], "size": [1.7, 1.5, 0.3], "rot": [0, 90, 0]},
+    {"type": "lantern", "at": [4, 0.5, -5], "bob": 0.05},
+    {"type": "sphere", "at": [-8, 3, -3], "size": [3.4, 3.4, 3.4], "far": true, "mat": "leaf", "bob": 0.3},
+    {"type": "sphere", "at": [14, 1, -9], "size": [2.4, 2.4, 2.4], "far": true, "mat": "leaf", "bob": 0.25},
+    {"type": "ring", "at": [3, 8, -14], "radius": 3.0, "width": 0.16, "far": true, "rot": [72, 0, 10], "spin": [[0, 1, 0], 3]}
+  ],
+  "hints": ["hint_w3_l2_a", "hint_w3_l2_b", "hint_w3_l2_c"],
+  "hint_targets": [[0, 1.5, 0], [2, 1.5, 2], [6, 1.5, -2]],
+  "tutorial": "tut_echo",
+  "expect": {"min_ops": 4}
+}
