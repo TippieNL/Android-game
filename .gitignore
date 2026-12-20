@@ -1,0 +1,16 @@
+# Godot
+.godot/
+*.translation
+# Builds
+build/
+*.apk
+*.aab
+*.idsig
+# Local signing material — never commit
+*.keystore
+*.jks
+export_credentials.cfg
+.android/
+# Python
+__pycache__/
+*.pyc

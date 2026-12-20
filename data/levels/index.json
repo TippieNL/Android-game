@@ -1,0 +1,8 @@
+{
+  "worlds": [
+    {"key": "foundations", "levels": ["w1_l1", "w1_l2", "w1_l3"]},
+    {"key": "hollow_sky", "levels": ["w2_l1", "w2_l2", "w2_l3"]},
+    {"key": "gardens", "levels": ["w3_l1", "w3_l2", "w3_l3"]},
+    {"key": "horizon", "levels": ["w4_l1", "w4_l2", "w4_l3"]}
+  ]
+}

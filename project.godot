@@ -1,0 +1,61 @@
+; Engine configuration file.
+; Echoes of the Impossible — Godot 4.8 project.
+
+config_version=5
+
+[application]
+
+config/name="Echoes of the Impossible"
+config/description="An isometric optical-illusion puzzle adventure."
+config/version="1.0.0"
+run/main_scene="res://scenes/boot.tscn"
+config/features=PackedStringArray("4.8", "GL Compatibility")
+boot_splash/bg_color=Color(0.039, 0.055, 0.118, 1)
+boot_splash/show_image=false
+config/icon="res://icon.svg"
+
+[audio]
+
+driver/enable_input=false
+
+[autoload]
+
+Settings="*res://scripts/autoload/settings.gd"
+Loc="*res://scripts/autoload/loc.gd"
+Progress="*res://scripts/autoload/progress.gd"
+Audio="*res://scripts/autoload/audio.gd"
+Router="*res://scripts/autoload/router.gd"
+
+[debug]
+
+gdscript/warnings/untyped_declaration=0
+gdscript/warnings/inferred_declaration=0
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+window/vsync/vsync_mode=1
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+
+[physics]
+
+common/physics_ticks_per_second=30
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.039, 0.055, 0.118, 1)
+anti_aliasing/quality/msaa_3d=1
+lights_and_shadows/directional_shadow/size=2048
+lights_and_shadows/directional_shadow/size.mobile=2048
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=1
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality.mobile=1

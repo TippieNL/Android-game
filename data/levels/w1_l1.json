@@ -1,0 +1,53 @@
+{
+  "id": "w1_l1",
+  "world": 1,
+  "index": 1,
+  "palette": "foundations",
+  "camera": {"view": 0},
+  "start": {"at": [0, 1, 0]},
+  "goal": {"at": [9, 3, -7], "facing": "-z"},
+  "groups": [
+    {"id": "static", "blocks": [
+      {"box": [0, 0, 0, 1, 0, 1]},
+      {"box": [0, -5, 0, 1, -1, 1], "walk": false, "mat": "deep"},
+      {"box": [2, 0, 0, 5, 0, 0]},
+      {"box": [3, -2, 0, 3, -1, 0], "walk": false, "mat": "trim"},
+      {"box": [3, 0, 1, 3, 0, 2]},
+      {"box": [3, -1, 2, 3, -1, 2], "walk": false, "mat": "deep"},
+      {"box": [8, 0, -1, 9, 0, 0]},
+      {"box": [8, -4, -1, 9, -1, 0], "walk": false, "mat": "deep"},
+      {"at": [9, 1, -2], "kind": "stair", "dir": "-z"},
+      {"box": [9, -4, -4, 9, 0, -2], "walk": false},
+      {"at": [9, 1, -4], "walk": false},
+      {"at": [9, 1, -3]},
+      {"at": [9, 2, -4], "kind": "stair", "dir": "-z"},
+      {"box": [8, 2, -7, 10, 2, -5]},
+      {"box": [8, -5, -7, 10, 1, -5], "walk": false, "mat": "deep"},
+      {"box": [8, 1, -5, 10, 1, -5], "walk": false, "mat": "trim"},
+      {"box": [6, 1, 2, 7, 1, 2], "mat": "trim"},
+      {"at": [7, 0, 2], "walk": false, "mat": "deep"}
+    ]},
+    {"id": "bridge", "type": "slider", "axis": "+y", "stops": [-6, 0], "initial": 0, "control": "none",
+     "blocks": [{"box": [6, 0, 0, 7, 0, 0], "mat": "trim"}]}
+  ],
+  "triggers": [
+    {"id": "wake_bridge", "cells": [[4, 1, 0], [5, 1, 0]], "actions": [{"do": "set", "group": "bridge", "stop": 1}]}
+  ],
+  "items": [
+    {"id": "f1", "type": "fragment", "at": [3, 1, 2]},
+    {"id": "g1", "type": "glyph", "at": [7, 2, 2]}
+  ],
+  "decor": [
+    {"type": "obelisk", "at": [10, 3, -7], "size": [0.4, 1.8, 0.4], "mat": "stone"},
+    {"type": "obelisk", "at": [8, 3, -7], "size": [0.4, 1.8, 0.4], "mat": "stone"},
+    {"type": "lantern", "at": [1, 1.55, 1], "bob": 0.05},
+    {"type": "lantern", "at": [8, 1.55, -1], "bob": 0.05},
+    {"type": "pillar", "at": [2, 0.9, 0], "size": [0.22, 0.8, 0.22], "mat": "trim"},
+    {"type": "ring", "at": [12.5, 6, -11], "radius": 3.2, "width": 0.35, "far": true, "rot": [70, 20, 0], "spin": [[0, 0, 1], 4]},
+    {"type": "sphere", "at": [-6, 2, -9], "size": [3.4, 3.4, 3.4], "far": true, "tone": 0.12},
+    {"type": "spire", "at": [-3, -1, -6], "size": [1.2, 6, 1.2], "far": true, "tone": 0.25}
+  ],
+  "hints": ["hint_w1_l1_a", "hint_w1_l1_b"],
+  "hint_targets": [[5, 1, 0], [9, 3, -6]],
+  "expect": {"min_ops": 0}
+}
